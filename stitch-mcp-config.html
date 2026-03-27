@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stitch MCP Configuration — Setup Guide</title>
+    <meta name="description" content="Hướng dẫn cấu hình Stitch MCP Server cho Antigravity IDE">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f0f13;
+            --bg-secondary: #1a1a24;
+            --bg-card: #16161f;
+            --bg-code: #1e1e2e;
+            --border-color: rgba(255,255,255,0.06);
+            --border-glow: rgba(99, 102, 241, 0.3);
+            --text-primary: #e4e4e7;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent-indigo: #818cf8;
+            --accent-violet: #a78bfa;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-rose: #fb7185;
+            --accent-cyan: #22d3ee;
+            --gradient-primary: linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #c084fc 100%);
+            --gradient-bg: linear-gradient(180deg, #0f0f13 0%, #1a1025 100%);
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+            --shadow-glow: 0 0 40px rgba(129, 140, 248, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gradient-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(129, 140, 248, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(167, 139, 250, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.04) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-size: 60px 60px;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(129, 140, 248, 0.1);
+            border: 1px solid rgba(129, 140, 248, 0.2);
+            border-radius: 100px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--accent-indigo);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .header-badge .dot {
+            width: 6px; height: 6px;
+            background: var(--accent-emerald);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.75rem;
+            line-height: 1.2;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .card:hover {
+            border-color: var(--border-glow);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .card-icon.indigo { background: rgba(129,140,248,0.15); }
+        .card-icon.emerald { background: rgba(52,211,153,0.15); }
+        .card-icon.amber { background: rgba(251,191,36,0.15); }
+        .card-icon.violet { background: rgba(167,139,250,0.15); }
+        .card-icon.cyan { background: rgba(34,211,238,0.15); }
+        .card-icon.rose { background: rgba(251,113,133,0.15); }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.7;
+            margin-bottom: 1.25rem;
+        }
+
+        .code-wrapper {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+        }
+
+        .code-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.65rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .code-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-dots span {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            display: block;
+        }
+        .code-dots span:nth-child(1) { background: #ff5f57; }
+        .code-dots span:nth-child(2) { background: #febc2e; }
+        .code-dots span:nth-child(3) { background: #28c840; }
+
+        .code-filename {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-left: 0.5rem;
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(129,140,248,0.1);
+            border: 1px solid rgba(129,140,248,0.2);
+            color: var(--accent-indigo);
+            padding: 0.35rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(129,140,248,0.2);
+            border-color: rgba(129,140,248,0.4);
+            transform: scale(1.02);
+        }
+
+        .copy-btn.copied {
+            background: rgba(52,211,153,0.15);
+            border-color: rgba(52,211,153,0.3);
+            color: var(--accent-emerald);
+        }
+
+        .code-block {
+            padding: 1.25rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            tab-size: 2;
+        }
+
+        .code-block pre {
+            margin: 0;
+            white-space: pre;
+        }
+
+        .syn-key { color: #818cf8; }
+        .syn-str { color: #34d399; }
+        .syn-brace { color: #a1a1aa; }
+        .syn-colon { color: #71717a; }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .info-list li:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-list li .icon {
+            flex-shrink: 0;
+            width: 24px; height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+
+        .steps {
+            counter-reset: step;
+        }
+
+        .step {
+            display: flex;
+            gap: 1rem;
+            padding: 1.25rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .step:last-child { border-bottom: none; }
+
+        .step-number {
+            counter-increment: step;
+            flex-shrink: 0;
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            background: rgba(129,140,248,0.12);
+            color: var(--accent-indigo);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .step-number::before {
+            content: counter(step);
+        }
+
+        .step-content h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .step-content p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .step-content code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: rgba(129,140,248,0.1);
+            color: var(--accent-indigo);
+            padding: 0.15rem 0.5rem;
+            border-radius: 5px;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .tool-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .tool-item:hover {
+            background: rgba(129,140,248,0.05);
+            border-color: rgba(129,140,248,0.2);
+            color: var(--text-primary);
+        }
+
+        .tool-item .emoji {
+            font-size: 1.1rem;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem;
+            margin-top: 2rem;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+        .status-dot.green { background: var(--accent-emerald); box-shadow: 0 0 8px rgba(52,211,153,0.5); }
+        .status-dot.amber { background: var(--accent-amber); }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .footer a {
+            color: var(--accent-indigo);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer a:hover { color: var(--accent-violet); }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        @media (max-width: 640px) {
+            .container { padding: 2rem 1rem; }
+            .header h1 { font-size: 2rem; }
+            .card { padding: 1.5rem; }
+            .code-block { font-size: 0.75rem; }
+            .tools-grid { grid-template-columns: 1fr; }
+            .status-bar { flex-direction: column; gap: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-pattern"></div>
+    <div class="bg-grid"></div>
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-badge">
+                <span class="dot"></span>
+                MCP Integration
+            </div>
+            <h1>Stitch MCP Server</h1>
+            <p>Cấu hình kết nối Stitch — công cụ thiết kế UI do Google cung cấp, tích hợp trực tiếp vào Antigravity IDE thông qua giao thức MCP.</p>
+        </div>
+
+        <!-- Configuration JSON -->
+        <div class="card" style="animation-delay: 0.1s;">
+            <div class="card-header">
+                <div class="card-icon indigo">⚙️</div>
+                <div>
+                    <div class="card-title">Cấu hình MCP Server</div>
+                    <div class="card-subtitle">Thêm vào file mcp_config.json</div>
+                </div>
+            </div>
+
+            <div class="code-wrapper">
+                <div class="code-toolbar">
+                    <div class="code-toolbar-left">
+                        <div class="code-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <span class="code-filename">mcp_config.json</span>
+                    </div>
+                    <button class="copy-btn" id="copyBtn" onclick="copyConfig()">
+                        <span id="copyIcon">📋</span>
+                        <span id="copyText">Sao chép</span>
+                    </button>
+                </div>
+                <div class="code-block">
+<pre><span class="syn-brace">{</span>
+  <span class="syn-key">"mcpServers"</span><span class="syn-colon">:</span> <span class="syn-brace">{</span>
+    <span class="syn-key">"stitch"</span><span class="syn-colon">:</span> <span class="syn-brace">{</span>
+      <span class="syn-key">"serverUrl"</span><span class="syn-colon">:</span> <span class="syn-str">"https://stitch.googleapis.com/mcp"</span><span class="syn-colon">,</span>
+      <span class="syn-key">"headers"</span><span class="syn-colon">:</span> <span class="syn-brace">{</span>
+        <span class="syn-key">"X-Goog-Api-Key"</span><span class="syn-colon">:</span> <span class="syn-str">"AQ.Ab8RN6JNbH9AsGjAUWYMhDRcx137EMT8_TkUggTVfliOwy6zRA"</span>
+      <span class="syn-brace">}</span>
+    <span class="syn-brace">}</span>
+  <span class="syn-brace">}</span>
+<span class="syn-brace">}</span></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Setup Steps -->
+        <div class="card" style="animation-delay: 0.2s;">
+            <div class="card-header">
+                <div class="card-icon emerald">📝</div>
+                <div>
+                    <div class="card-title">Hướng dẫn cài đặt</div>
+                    <div class="card-subtitle">3 bước đơn giản để kết nối</div>
+                </div>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number"></div>
+                    <div class="step-content">
+                        <h3>Mở file cấu hình MCP</h3>
+                        <p>Tìm hoặc tạo file <code>mcp_config.json</code> trong thư mục cấu hình Antigravity của bạn.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number"></div>
+                    <div class="step-content">
+                        <h3>Dán cấu hình Stitch</h3>
+                        <p>Sao chép đoạn JSON ở trên và thêm vào mục <code>"mcpServers"</code> trong file cấu hình. Nếu đã có các server khác, chỉ cần thêm phần <code>"stitch": {...}</code>.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number"></div>
+                    <div class="step-content">
+                        <h3>Khởi động lại IDE</h3>
+                        <p>Restart Antigravity IDE để tải cấu hình MCP mới. Stitch sẽ tự động kết nối và hiển thị trong danh sách tool.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Tools -->
+        <div class="card" style="animation-delay: 0.3s;">
+            <div class="card-header">
+                <div class="card-icon violet">🛠️</div>
+                <div>
+                    <div class="card-title">Công cụ khả dụng</div>
+                    <div class="card-subtitle">Các tool Stitch MCP cung cấp</div>
+                </div>
+            </div>
+
+            <div class="card-description">
+                Sau khi kết nối thành công, bạn sẽ có quyền truy cập vào các công cụ thiết kế UI mạnh mẽ sau:
+            </div>
+
+            <div class="tools-grid">
+                <div class="tool-item">
+                    <span class="emoji">🎨</span>
+                    <span>Tạo màn hình mới</span>
+                </div>
+                <div class="tool-item">
+                    <span class="emoji">✏️</span>
+                    <span>Chỉnh sửa màn hình</span>
+                </div>
+                <div class="tool-item">
+                    <span class="emoji">🎭</span>
+                    <span>Tạo biến thể UI</span>
+                </div>
+                <div class="tool-item">
+                    <span class="emoji">🎯</span>
+                    <span>Design System</span>
+                </div>
+                <div class="tool-item">
+                    <span class="emoji">📂</span>
+                    <span>Quản lý dự án</span>
+                </div>
+                <div class="tool-item">
+                    <span class="emoji">📱</span>
+                    <span>Responsive Design</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Important Notes -->
+        <div class="card" style="animation-delay: 0.4s;">
+            <div class="card-header">
+                <div class="card-icon amber">⚠️</div>
+                <div>
+                    <div class="card-title">Lưu ý quan trọng</div>
+                    <div class="card-subtitle">Bảo mật &amp; sử dụng</div>
+                </div>
+            </div>
+
+            <ul class="info-list">
+                <li>
+                    <span class="icon">🔐</span>
+                    <span><strong>API Key bảo mật:</strong> Không chia sẻ API Key với người khác. Key này liên kết trực tiếp với tài khoản Google của bạn.</span>
+                </li>
+                <li>
+                    <span class="icon">🔄</span>
+                    <span><strong>Làm mới Key:</strong> Nếu nghi ngờ API Key bị lộ, hãy tạo key mới từ trang <em>Setup MCP</em> trên Stitch.</span>
+                </li>
+                <li>
+                    <span class="icon">📋</span>
+                    <span><strong>Chính sách sử dụng:</strong> Việc sử dụng Stitch API tuân theo Chính sách sử dụng và Điều khoản API của Google.</span>
+                </li>
+                <li>
+                    <span class="icon">🌐</span>
+                    <span><strong>Kết nối Internet:</strong> Stitch MCP yêu cầu kết nối Internet ổn định để giao tiếp với server.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-dot green"></span>
+                <span>Server URL: stitch.googleapis.com</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot green"></span>
+                <span>Protocol: MCP</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot green"></span>
+                <span>Auth: API Key</span>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Stitch MCP — Powered by <a href="https://stitch.google.com" target="_blank">Google Stitch</a> · Antigravity IDE Integration</p>
+            <p style="margin-top: 0.5rem; font-size: 0.75rem;">Xem thêm tài liệu tại <a href="https://stitch.google.com/docs/mcp" target="_blank">Stitch MCP Docs</a></p>
+        </div>
+
+    </div>
+
+    <script>
+        function copyConfig() {
+            const config = JSON.stringify({
+                "mcpServers": {
+                    "stitch": {
+                        "serverUrl": "https://stitch.googleapis.com/mcp",
+                        "headers": {
+                            "X-Goog-Api-Key": "AQ.Ab8RN6JNbH9AsGjAUWYMhDRcx137EMT8_TkUggTVfliOwy6zRA"
+                        }
+                    }
+                }
+            }, null, 2);
+
+            navigator.clipboard.writeText(config).then(() => {
+                const btn = document.getElementById('copyBtn');
+                const icon = document.getElementById('copyIcon');
+                const text = document.getElementById('copyText');
+                
+                btn.classList.add('copied');
+                icon.textContent = '✅';
+                text.textContent = 'Đã sao chép!';
+
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    icon.textContent = '📋';
+                    text.textContent = 'Sao chép';
+                }, 2500);
+            }).catch(err => {
+                const textarea = document.createElement('textarea');
+                textarea.value = config;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                const btn = document.getElementById('copyBtn');
+                const icon = document.getElementById('copyIcon');
+                const text = document.getElementById('copyText');
+                
+                btn.classList.add('copied');
+                icon.textContent = '✅';
+                text.textContent = 'Đã sao chép!';
+
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    icon.textContent = '📋';
+                    text.textContent = 'Sao chép';
+                }, 2500);
+            });
+        }
+    </script>
+
+</body>
+</html>
